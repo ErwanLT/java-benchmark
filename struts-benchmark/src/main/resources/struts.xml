@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 6.5//EN"
+        "https://struts.apache.org/dtds/struts-6.5.dtd">
+<struts>
+    <constant name="struts.devMode" value="false"/>
+    <constant name="struts.action.extension" value=""/>
+    <constant name="struts.enable.SlashesInActionNames" value="true"/>
+    <constant name="struts.mapper.alwaysSelectFullNamespace" value="false"/>
+
+    <package name="api" namespace="/" extends="json-default">
+        <global-results>
+            <result name="success" type="json">
+                <param name="root">result</param>
+            </result>
+        </global-results>
+
+        <action name="articles" class="fr.eletutour.strutsbenchmark.action.ArticleAction"/>
+        <action name="articles/*" class="fr.eletutour.strutsbenchmark.action.ArticleAction" method="show">
+            <param name="id">{1}</param>
+        </action>
+
+        <action name="authors" class="fr.eletutour.strutsbenchmark.action.AuthorAction"/>
+        <action name="authors/*/articles" class="fr.eletutour.strutsbenchmark.action.AuthorAction" method="articles">
+            <param name="id">{1}</param>
+        </action>
+        <action name="authors/*" class="fr.eletutour.strutsbenchmark.action.AuthorAction" method="show">
+            <param name="id">{1}</param>
+        </action>
+    </package>
+</struts>
