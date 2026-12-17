@@ -10,6 +10,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Entity
 @Table(name = "articles")
@@ -77,7 +78,8 @@ public class Article {
     }
 
     public String getPublishedAt() {
-        return publishedAt == null ? null : publishedAt.toString();
+        // Même format que Jackson côté Spring Boot et Quarkus : toString() omet les secondes nulles.
+        return publishedAt == null ? null : DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(publishedAt);
     }
 
     public void setPublishedAt(LocalDateTime publishedAt) {
