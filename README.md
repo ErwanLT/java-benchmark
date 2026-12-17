@@ -179,4 +179,8 @@ bench/run.sh struts 10         # 10 itérations → bench/results/struts.csv
 python3 bench/summarize.py     # tableau Markdown moyenne / médiane
 ```
 
-Ces scripts ne reproduisent pas exactement le protocole de l'article : la latence est mesurée par un client Java plutôt que par `curl` (qui mesurait surtout son propre lancement, d'où les 14 à 15 ms identiques pour les trois frameworks), et Struts tourne dans un Jetty embarqué plutôt que via `jetty:run-war`, pour ne pas compter le démarrage de Maven. Le détail est dans [`bench/README.md`](bench/README.md). La suite de ce benchmark, en natif avec Micronaut, est sur la branche [`benchmark-natif`](https://github.com/ErwanLT/java-benchmark/tree/benchmark-natif).
+Ces scripts ne reproduisent pas exactement le protocole de l'article : la latence est mesurée par un client Java plutôt que par `curl` (qui mesurait surtout son propre lancement, d'où les 14 à 15 ms identiques pour les trois frameworks), et Struts tourne dans un Jetty embarqué plutôt que via `jetty:run-war`, pour ne pas compter le démarrage de Maven. Le détail est dans [`bench/README.md`](bench/README.md).
+
+Résultats obtenus avec ces scripts (JDK 21, 10 itérations par framework, médianes) : [`bench/results/summary.md`](bench/results/summary.md). Une fois la latence mesurée sans `curl`, Spring Boot et Quarkus se tiennent autour de 0,2 ms et 15 500 req/s, Struts autour de 0,8 ms et 3 700 req/s : l'égalité des temps de réponse de l'article ne tient plus.
+
+La suite de ce benchmark, en natif avec Micronaut, est sur la branche [`benchmark-natif`](https://github.com/ErwanLT/java-benchmark/tree/benchmark-natif).

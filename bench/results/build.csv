@@ -1,0 +1,4 @@
+framework,build_s,artifact_bytes,artifact
+springboot,3,56308597,springboot-benchmark/target/springboot-benchmark-0.0.1-SNAPSHOT.jar
+quarkus,6,44441600,quarkus-benchmark/target/quarkus-app
+struts,2,33136077,struts-benchmark/target/struts-benchmark.war
