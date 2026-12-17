@@ -158,3 +158,25 @@ Ce benchmark ne cherche pas à désigner un framework "meilleur" que les autres.
 Ce qui ressort surtout, c'est l'évolution du backend Java : entre Struts et Spring Boot, puis entre Spring Boot et Quarkus, on observe clairement les priorités changer : moins de configuration, démarrage plus rapide, meilleure intégration cloud, optimisation runtime.
 
 Le socle Java reste le même. Mais la façon de construire un backend Java continue d'évoluer. Et c'est précisément ce qui rend ce type de benchmark aussi intéressant : mettre des chiffres sur cette évolution.
+
+## Correctifs apportés après publication
+
+Deux écarts entre les implémentations ont été corrigés après la publication de l'article. Les chiffres ci-dessus ont été mesurés avant ces correctifs.
+
+- **Spring Boot renvoyait un JSON qui bouclait.** L'article contient son auteur, l'auteur contient ses articles, chaque article contient son auteur… Jackson s'arrêtait à 500 niveaux d'imbrication et levait une exception, réponse déjà partie. Quarkus et Struts excluaient la liste des articles de la sérialisation ; Spring Boot le fait désormais aussi (`@JsonIgnore` sur `Author.articles`). Les temps de réponse Spring Boot de l'article portent donc sur cette réponse cassée.
+- **Struts omettait les secondes des dates** (`2024-01-01T10:00` au lieu de `2024-01-01T10:00:00`), parce que `LocalDateTime.toString()` les supprime quand elles valent zéro. Struts utilise maintenant le même format ISO que Jackson.
+
+Les trois implémentations renvoient désormais exactement le même JSON : 313 octets pour `GET /articles/1`. `bench/smoke.sh` le vérifie.
+
+## Reproduire les mesures
+
+Le dossier [`bench/`](bench/README.md) contient les scripts de build, de vérification et de mesure, en mode JVM sur JDK 21 :
+
+```bash
+bench/build.sh                 # 3 artefacts → bench/artifacts/, durée et taille → bench/results/build.csv
+bench/smoke.sh                 # contre une application lancée : 6 routes, même JSON partout
+bench/run.sh struts 10         # 10 itérations → bench/results/struts.csv
+python3 bench/summarize.py     # tableau Markdown moyenne / médiane
+```
+
+Ces scripts ne reproduisent pas exactement le protocole de l'article : la latence est mesurée par un client Java plutôt que par `curl` (qui mesurait surtout son propre lancement, d'où les 14 à 15 ms identiques pour les trois frameworks), et Struts tourne dans un Jetty embarqué plutôt que via `jetty:run-war`, pour ne pas compter le démarrage de Maven. Le détail est dans [`bench/README.md`](bench/README.md). La suite de ce benchmark, en natif avec Micronaut, est sur la branche [`benchmark-natif`](https://github.com/ErwanLT/java-benchmark/tree/benchmark-natif).
