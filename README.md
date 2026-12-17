@@ -119,6 +119,8 @@ Comme dans le premier article, les écarts entre frameworks sont faibles une foi
 
 Le natif fait ici mieux que la JVM sur tous les tableaux, latence comme débit. Il faut lire ce résultat avec prudence. Chaque itération ne dure que quelques secondes : 27 000 requêtes au total, puis on arrête. Le compilateur JIT n'a pas fini d'optimiser le code chaud. Sur un service qui tourne des heures sous charge, la JVM rattrape souvent le binaire natif, voire le dépasse, parce qu'elle optimise en fonction du trafic réel. Ce benchmark mesure les premières secondes d'une instance, ce qui est justement le cas où le natif a le plus d'intérêt.
 
+Ces chiffres ne disent donc pas que le natif est plus performant que la JVM en général. Ils disent qu'il l'est dans ces conditions précises : une instance fraîchement lancée, une charge de quelques secondes, un endpoint trivial sur une base en mémoire. Pour trancher sur un service qui tourne longtemps, il faudrait un autre protocole, avec une charge soutenue pendant plusieurs minutes et une JVM réellement chaude.
+
 ## Le prix : build et artefact
 
 | Framework | Build JVM | Build natif | Artefact JVM | Binaire natif |
@@ -128,6 +130,8 @@ Le natif fait ici mieux que la JVM sur tous les tableaux, latence comme débit. 
 | Micronaut | 8 s | 117 s | 40,8 Mo | 137,3 Mo |
 
 Le natif se paie au build. Quelques secondes deviennent une à deux minutes et demie, pour une application de six routes. Quarkus compile deux fois plus vite que Spring Boot et produit un binaire de 87 Mo, contre 137 à 144 Mo pour les deux autres. Côté Spring Boot, la console H2 (`spring-boot-h2console`) héritée du premier article est aussi embarquée dans l'image.
+
+Ces tailles valent pour cette application, pas pour une application en production. La taille d'un binaire natif dépend surtout de ce qu'on y met : chaque dépendance, chaque ressource, chaque classe gardée pour la réflexion l'alourdit. Une vraie application, avec sa sécurité, son observabilité et ses clients HTTP, produira un binaire bien plus gros, et l'écart entre frameworks pourra se resserrer ou se creuser selon les extensions utilisées.
 
 Les artefacts JVM paraissent plus petits, mais ils ont besoin d'une JVM pour tourner. Le binaire natif, lui, est autonome. Dans une image de conteneur, la comparaison s'inverse vite.
 
@@ -149,6 +153,8 @@ Les durées de build natif varient aussi d'un lancement à l'autre : entre 87 et
 Le premier article montrait un écart au démarrage et des temps de réponse comparables. En natif, l'écart au démarrage disparaît presque : les trois frameworks répondent en une centaine de millisecondes, et Spring Boot, le plus lent sur la JVM, gagne le plus au passage.
 
 La différence se déplace vers la mémoire et le coût du build. Quarkus y prend nettement l'avantage : deux fois moins de mémoire que les autres, un build deux fois plus court, et aucun réglage à faire. Spring Boot passe en natif avec une ligne de `pom.xml`, ce qui aurait été impensable il y a quelques années. Micronaut, conçu dès le départ autour de la compilation AOT, a été le seul à demander une intervention, à cause d'Hibernate. Avec Micronaut Data JDBC, il aurait sans doute fait mieux, mais la comparaison n'aurait plus porté sur les mêmes choses.
+
+C'est la limite à garder en tête en lisant ces chiffres : ce benchmark compare trois frameworks avec la même pile de persistance, JPA et Hibernate. Il ne compare pas trois applications optimisées chacune selon la philosophie de son framework. Quarkus profite ici d'une intégration d'Hibernate pensée pour le natif, Micronaut joue sur un terrain qui n'est pas son terrain de prédilection. Le choix se défend, puisqu'il isole le framework, mais une version « idiomatique » de chaque implémentation donnerait sans doute un autre classement, au moins sur la mémoire.
 
 Le natif reste un choix d'architecture, pas une mise à niveau automatique. Il a du sens quand les instances démarrent souvent et que la mémoire coûte : serverless, *scale-to-zero*, parcs de petits services. Pour un service qui tourne des semaines sous forte charge, la JVM garde ses arguments. La bonne nouvelle, c'est que les trois frameworks permettent aujourd'hui de faire ce choix service par service, avec le même code.
 
