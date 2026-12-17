@@ -1,5 +1,6 @@
 package fr.eletutour.springbootbenchmark.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -18,6 +19,7 @@ public class Author {
     @Column(length = 1000)
     private String bio;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "author")
     private List<Article> articles;
 
