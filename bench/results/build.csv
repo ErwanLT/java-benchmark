@@ -1,0 +1,7 @@
+framework,mode,build_s,artifact_bytes,artifact
+springboot,jvm,4,56308689,springboot-benchmark/target/springboot-benchmark-0.0.1-SNAPSHOT.jar
+springboot,native,139,150609640,springboot-benchmark/target/springboot-benchmark
+quarkus,jvm,7,44441600,quarkus-benchmark/target/quarkus-app
+quarkus,native,64,91218136,quarkus-benchmark/target/quarkus-benchmark-1.0-SNAPSHOT-runner
+micronaut,jvm,8,42803891,micronaut-benchmark/target/micronaut-benchmark-0.0.1-SNAPSHOT.jar
+micronaut,native,117,143917552,micronaut-benchmark/target/micronaut-benchmark
